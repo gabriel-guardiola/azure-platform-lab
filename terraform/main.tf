@@ -14,17 +14,18 @@ resource "azurerm_service_plan" "plan" {
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   os_type             = "Linux"
-  sku_name            = "F1" #free; switch to B1 in B17
+  sku_name            = "B1" #free = F1
   tags                = var.tags
 }
 
 resource "azurerm_linux_web_app" "app" {
-  name                = "app-${random_integer.n.result}-${random_integer.n.id}"
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
-  service_plan_id     = azurerm_service_plan.plan.id
-  tags                = var.tags
-  https_only          = true
+  name                      = "app-${random_integer.n.result}-${random_integer.n.id}"
+  resource_group_name       = azurerm_resource_group.rg.name
+  location                  = azurerm_resource_group.rg.location
+  service_plan_id           = azurerm_service_plan.plan.id
+  virtual_network_subnet_id = azurerm_subnet.app.id
+  tags                      = var.tags
+  https_only                = true
 
   # Azure creates an identify for this app (no password needed)
   identity {
@@ -38,8 +39,9 @@ resource "azurerm_linux_web_app" "app" {
 
 
   site_config {
-    always_on           = false #required in F1
-    ftps_state          = "Disabled"
-    minimum_tls_version = "1.2"
+    always_on              = true
+    ftps_state             = "Disabled"
+    minimum_tls_version    = "1.2"
+    vnet_route_all_enabled = true
   }
 }
